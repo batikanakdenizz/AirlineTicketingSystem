@@ -22,6 +22,69 @@ namespace AirlineTicketing.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("AirlineTicketing.Domain.Entities.Booking", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ContactEmail")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ContactPhone")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("FlightId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("PnrCode")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FlightId");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("PnrCode")
+                        .IsUnique();
+
+                    b.ToTable("Bookings", (string)null);
+                });
+
             modelBuilder.Entity("AirlineTicketing.Domain.Entities.CheckIn", b =>
                 {
                     b.Property<int>("Id")
@@ -33,6 +96,9 @@ namespace AirlineTicketing.Infrastructure.Migrations
                     b.Property<DateTime>("CheckInTime")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("FlightId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("SeatNumber")
                         .HasColumnType("integer");
 
@@ -42,6 +108,9 @@ namespace AirlineTicketing.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("TicketId")
+                        .IsUnique();
+
+                    b.HasIndex("FlightId", "SeatNumber")
                         .IsUnique();
 
                     b.ToTable("CheckIns", (string)null);
@@ -88,9 +157,12 @@ namespace AirlineTicketing.Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("FlightNumber")
+                    b.HasIndex("FlightNumber", "DepartureTime")
                         .IsUnique();
 
                     b.ToTable("Flights", null, t =>
@@ -103,6 +175,95 @@ namespace AirlineTicketing.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AirlineTicketing.Domain.Entities.Passenger", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("DateOfBirth")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DocumentNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Nationality")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId");
+
+                    b.ToTable("Passengers", (string)null);
+                });
+
+            modelBuilder.Entity("AirlineTicketing.Domain.Entities.Payment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("CapturedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ProviderReference")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId")
+                        .IsUnique();
+
+                    b.HasIndex("ProviderReference")
+                        .IsUnique();
+
+                    b.ToTable("Payments", (string)null);
+                });
+
             modelBuilder.Entity("AirlineTicketing.Domain.Entities.Ticket", b =>
                 {
                     b.Property<int>("Id")
@@ -111,7 +272,13 @@ namespace AirlineTicketing.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("BookingId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("FlightId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PassengerId")
                         .HasColumnType("integer");
 
                     b.Property<string>("PassengerName")
@@ -132,7 +299,11 @@ namespace AirlineTicketing.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BookingId");
+
                     b.HasIndex("FlightId");
+
+                    b.HasIndex("PassengerId");
 
                     b.HasIndex("TicketNumber")
                         .IsUnique();
@@ -170,21 +341,10 @@ namespace AirlineTicketing.Infrastructure.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
-            modelBuilder.Entity("AirlineTicketing.Domain.Entities.CheckIn", b =>
-                {
-                    b.HasOne("AirlineTicketing.Domain.Entities.Ticket", "Ticket")
-                        .WithOne("CheckIn")
-                        .HasForeignKey("AirlineTicketing.Domain.Entities.CheckIn", "TicketId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Ticket");
-                });
-
-            modelBuilder.Entity("AirlineTicketing.Domain.Entities.Ticket", b =>
+            modelBuilder.Entity("AirlineTicketing.Domain.Entities.Booking", b =>
                 {
                     b.HasOne("AirlineTicketing.Domain.Entities.Flight", "Flight")
-                        .WithMany("Tickets")
+                        .WithMany("Bookings")
                         .HasForeignKey("FlightId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -192,7 +352,89 @@ namespace AirlineTicketing.Infrastructure.Migrations
                     b.Navigation("Flight");
                 });
 
+            modelBuilder.Entity("AirlineTicketing.Domain.Entities.CheckIn", b =>
+                {
+                    b.HasOne("AirlineTicketing.Domain.Entities.Flight", "Flight")
+                        .WithMany()
+                        .HasForeignKey("FlightId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AirlineTicketing.Domain.Entities.Ticket", "Ticket")
+                        .WithOne("CheckIn")
+                        .HasForeignKey("AirlineTicketing.Domain.Entities.CheckIn", "TicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Flight");
+
+                    b.Navigation("Ticket");
+                });
+
+            modelBuilder.Entity("AirlineTicketing.Domain.Entities.Passenger", b =>
+                {
+                    b.HasOne("AirlineTicketing.Domain.Entities.Booking", "Booking")
+                        .WithMany("Passengers")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+                });
+
+            modelBuilder.Entity("AirlineTicketing.Domain.Entities.Payment", b =>
+                {
+                    b.HasOne("AirlineTicketing.Domain.Entities.Booking", "Booking")
+                        .WithOne("Payment")
+                        .HasForeignKey("AirlineTicketing.Domain.Entities.Payment", "BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+                });
+
+            modelBuilder.Entity("AirlineTicketing.Domain.Entities.Ticket", b =>
+                {
+                    b.HasOne("AirlineTicketing.Domain.Entities.Booking", "Booking")
+                        .WithMany("Tickets")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("AirlineTicketing.Domain.Entities.Flight", "Flight")
+                        .WithMany("Tickets")
+                        .HasForeignKey("FlightId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AirlineTicketing.Domain.Entities.Passenger", "Passenger")
+                        .WithMany("Tickets")
+                        .HasForeignKey("PassengerId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("Flight");
+
+                    b.Navigation("Passenger");
+                });
+
+            modelBuilder.Entity("AirlineTicketing.Domain.Entities.Booking", b =>
+                {
+                    b.Navigation("Passengers");
+
+                    b.Navigation("Payment");
+
+                    b.Navigation("Tickets");
+                });
+
             modelBuilder.Entity("AirlineTicketing.Domain.Entities.Flight", b =>
+                {
+                    b.Navigation("Bookings");
+
+                    b.Navigation("Tickets");
+                });
+
+            modelBuilder.Entity("AirlineTicketing.Domain.Entities.Passenger", b =>
                 {
                     b.Navigation("Tickets");
                 });
