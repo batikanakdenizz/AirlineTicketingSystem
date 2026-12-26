@@ -146,6 +146,26 @@ JWT-based authentication is used.
 
 ---
 
+## ⚙️ Configuration
+
+Secrets are read from environment variables and are never stored in the repository.
+`src/AirlineTicketing.API/appsettings.Example.json` shows every setting with placeholder values.
+
+| Environment variable                   | Description                                 |
+| -------------------------------------- | ------------------------------------------- |
+| `ConnectionStrings__DefaultConnection` | PostgreSQL connection string                |
+| `JwtSettings__Key`                     | JWT signing key, at least 32 random bytes   |
+
+```bash
+export ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=airline;Username=<user>;Password=<password>"
+export JwtSettings__Key="$(openssl rand -base64 48)"
+dotnet run --project src/AirlineTicketing.API
+```
+
+The API does not start if either variable is missing.
+
+---
+
 ## 🔗 API Gateway Routes
 
 | Gateway Path           | Downstream Path      |
